@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contoh Tampilan Katalog - TB Utama Jaya Garut</title>
+<style>
+:root{--g:#1b6b3a;--o:#f2a516;--bg:#f6f4ef;--ink:#1d2320}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+.demo{background:#222;color:#ffd;font-size:13px;text-align:center;padding:8px 12px}
+header{background:var(--g);color:#fff;padding:28px 18px 24px}
+header h1{font-size:26px}
+header p{opacity:.9;margin-top:6px}
+.badge{display:inline-block;background:var(--o);color:#222;font-weight:700;border-radius:20px;padding:4px 12px;font-size:13px;margin-top:12px}
+main{max-width:760px;margin:0 auto;padding:16px}
+h2{font-size:18px;margin:22px 0 10px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.cats button{border:1px solid #cfcabd;background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
+.cats button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px #0001}
+.card .ic{font-size:30px}
+.card b{font-size:15px}
+.card small{color:#6b6f6a}
+.qty{display:flex;align-items:center;gap:10px;margin-top:auto}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid #bbb;background:#fff;font-size:18px;cursor:pointer}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.calc{background:#fff;border-radius:14px;padding:16px}
+.calc label{display:block;font-size:14px;margin:8px 0 4px}
+.calc input{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.calc .res{margin-top:12px;background:#eef6f0;border-radius:10px;padding:12px;font-size:15px}
+.info{background:#fff;border-radius:14px;padding:16px;line-height:1.6;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.bar a{background:#25a244;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px}
+.bar a.off{background:#999;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="demo">Ini contoh tampilan buatan Doni (Garut), belum resmi dan belum disetujui pemilik toko. Produk dan harga hanya ilustrasi.</div>
+<header>
+  <h1>TB Utama Jaya</h1>
+  <p>Toko bahan bangunan, Jl. Jenderal Sudirman No.27A, Garut</p>
+  <span class="badge">★ 4,4 dari 344 ulasan Google</span>
+</header>
+<main>
+  <h2>Pilih bahan, pesan lewat WhatsApp</h2>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid" style="margin-top:12px"></div>
+
+  <h2>Hitung kebutuhan bata</h2>
+  <div class="calc">
+    <label>Panjang dinding (meter)</label><input id="p" type="number" inputmode="decimal" value="10">
+    <label>Tinggi dinding (meter)</label><input id="t" type="number" inputmode="decimal" value="3">
+    <div class="res" id="res"></div>
+    <small style="color:#777;display:block;margin-top:6px">Perkiraan kasar (sekitar 70 bata merah per m²). Tanyakan toko untuk hitungan pasti.</small>
+  </div>
+
+  <h2>Info toko</h2>
+  <div class="info">Alamat: Jl. Jenderal Sudirman No.27A, Garut<br>Jam buka: tutup pukul 16.30<br>Pesan antar: tanyakan lewat WhatsApp</div>
+</main>
+<div class="bar"><span id="sum">Belum ada barang dipilih</span><a id="wa" class="off" href="#">Pesan via WhatsApp</a></div>
+<script>
+const NOMOR="6285314820981";
+const items=[
+["Semen","🧱","Semen 40 kg / 50 kg"],["Semen","🧱","Semen instan / perekat"],
+["Besi","🔩","Besi beton ulir & polos"],["Besi","🔩","Wiremesh & kawat bendrat"],
+["Cat","🎨","Cat tembok interior"],["Cat","🎨","Cat eksterior & cat kayu/besi"],
+["Pipa","🚰","Pipa PVC & fitting"],["Pipa","🚰","Kran & tandon air"],
+["Atap","🏠","Genteng & seng"],["Atap","🏠","Baja ringan & rangka"],
+["Keramik","🪟","Keramik lantai"],["Keramik","🪟","Keramik dinding & granit"]
+].map((x,i)=>({id:i,cat:x[0],ic:x[1],name:x[2],q:0}));
+let cat="Semua";
+const cats=["Semua",...new Set(items.map(i=>i.cat))];
+function draw(){
+ document.getElementById("cats").innerHTML=cats.map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';draw()">${c}</button>`).join("");
+ document.getElementById("grid").innerHTML=items.filter(i=>cat=="Semua"||i.cat==cat).map(i=>`<div class="card"><div class="ic">${i.ic}</div><b>${i.name}</b><small>Harga: tanya toko</small><div class="qty"><button onclick="ch(${i.id},-1)">−</button><span>${i.q}</span><button onclick="ch(${i.id},1)">+</button></div></div>`).join("");
+ const sel=items.filter(i=>i.q>0);
+ const wa=document.getElementById("wa");
+ if(!sel.length){document.getElementById("sum").textContent="Belum ada barang dipilih";wa.className="off";wa.href="#";return}
+ document.getElementById("sum").textContent=sel.length+" jenis barang dipilih";
+ wa.className="";
+ wa.href="https://wa.me/"+NOMOR+"?text="+encodeURIComponent("Halo TB Utama Jaya, saya mau tanya harga & stok:\n"+sel.map(i=>"- "+i.name+" x"+i.q).join("\n"));
+}
+function ch(id,d){const i=items[id];i.q=Math.max(0,i.q+d);draw()}
+function calc(){const p=+document.getElementById("p").value||0,t=+document.getElementById("t").value||0;const m=p*t;document.getElementById("res").innerHTML=`Luas ${m.toFixed(1)} m². Perkiraan bata merah: <b>${Math.ceil(m*70).toLocaleString("id-ID")} buah</b>`}
+document.getElementById("p").oninput=document.getElementById("t").oninput=calc;
+calc();draw();
+</script>
+</body>
+</html>
